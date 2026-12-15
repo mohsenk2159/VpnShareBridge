@@ -1,0 +1,23 @@
+# Build artifacts
+bin/
+obj/
+App/
+AndroidApp/build/
+MobileRelay/classes/
+
+# Signing keys & local secrets
+AndroidApp/*.jks
+AndroidApp/*.keystore
+*.pfx
+*.snk
+
+# IDE / OS leftovers
+.vs/
+*.user
+*.suo
+*.pdb
+*.idsig
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
