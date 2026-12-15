@@ -12,7 +12,7 @@
     <RootNamespace>VpnShareBridge</RootNamespace>
     <Product>VpnShare Bridge</Product>
     <Description>Share any active mobile VPN with Windows over USB, Wi-Fi ADB, or Companion app</Description>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

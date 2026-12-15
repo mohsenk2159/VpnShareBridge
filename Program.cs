@@ -12,6 +12,8 @@ internal static class Program
     private static void Main(string[] args)
     {
         var settings = AppSettings.Load();
+        settings.Language = Loc.Normalize(settings.Language);
+        Loc.CurrentLanguage = settings.Language;
 
         if (args.Any(a => string.Equals(a, "--restore", StringComparison.OrdinalIgnoreCase)))
         {

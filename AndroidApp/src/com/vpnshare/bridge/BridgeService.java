@@ -40,11 +40,13 @@ import java.util.Collections;
 public final class BridgeService extends Service {
     public static final String ACTION_START = "com.vpnshare.bridge.START";
     public static final String ACTION_STOP = "com.vpnshare.bridge.STOP";
+    public static final String ACTION_REFRESH_LANG = "com.vpnshare.bridge.REFRESH_LANG";
     public static final String ACTION_STATE_CHANGED = "com.vpnshare.bridge.STATE_CHANGED";
 
     public static final String PREFS_NAME = "bridge_prefs";
     public static final String KEY_PIN = "pin";
     public static final String KEY_REQUIRE_PIN = "require_pin";
+    public static final String KEY_LANG = "lang";
 
     public static final int SOCKS_PORT = 10880;
     public static final int STATUS_PORT = 10881;
@@ -83,6 +85,12 @@ public final class BridgeService extends Service {
             stopBridge();
             stopSelf();
             return START_NOT_STICKY;
+        }
+        if (intent != null && ACTION_REFRESH_LANG.equals(intent.getAction())) {
+            if (isRunning) {
+                updateNotification();
+            }
+            return START_STICKY;
         }
 
         startBridge();
@@ -397,27 +405,39 @@ public final class BridgeService extends Service {
         stopIntent.setAction(ACTION_STOP);
         PendingIntent stopPi = PendingIntent.getService(this, 1, stopIntent, immFlag);
 
+        boolean en = isEnglish(this);
         String ip = getLanIpv4Address();
         boolean vpnOn = checkVpnActive(this);
         boolean lanBlocked = vpnOn && isLanBlockedByActiveVpn(this);
         String text = vpnOn
             ? (lanBlocked
-                ? "هشدار: گزینه Bypass LAN در تنظیمات VPN خاموش است (" + ip + ")"
-                : "VPN گوشی فعال و آماده روی " + ip + ":" + SOCKS_PORT)
-            : "در انتظار روشن شدن VPN روی گوشی (" + ip + ":" + SOCKS_PORT + ")";
+                ? (en
+                    ? "Warning: Enable \"Bypass LAN\" in your VPN app (" + ip + ")"
+                    : "هشدار: گزینه Bypass LAN در تنظیمات VPN خاموش است (" + ip + ")")
+                : (en
+                    ? "Phone VPN ready on " + ip + ":" + SOCKS_PORT
+                    : "VPN گوشی فعال و آماده روی " + ip + ":" + SOCKS_PORT))
+            : (en
+                ? "Waiting for phone VPN (" + ip + ":" + SOCKS_PORT + ")"
+                : "در انتظار روشن شدن VPN روی گوشی (" + ip + ":" + SOCKS_PORT + ")");
 
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(this, CHANNEL_ID)
             : new Notification.Builder(this);
 
         return builder
-            .setContentTitle("VpnShare Bridge فعال است")
+            .setContentTitle(en ? "VpnShare Bridge is active" : "VpnShare Bridge فعال است")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.stat_sys_upload_done)
             .setContentIntent(openPi)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "خاموش کردن", stopPi)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, en ? "Stop" : "خاموش کردن", stopPi)
             .build();
+    }
+
+    public static boolean isEnglish(Context ctx) {
+        SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        return "en".equalsIgnoreCase(prefs.getString(KEY_LANG, "fa"));
     }
 
     private void updateNotification() {

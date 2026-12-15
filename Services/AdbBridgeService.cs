@@ -12,7 +12,7 @@ public sealed record MdnsServiceEntry(string InstanceName, string ServiceType, s
 public sealed class PhoneBridgeStatus
 {
     public bool IsDeviceConnected { get; init; }
-    public string TransportLabel { get; init; } = "متصل نیست";
+    public string TransportLabel { get; init; } = Loc.Tr("متصل نیست", "Disconnected");
     public string TargetSerial { get; init; } = string.Empty;
     public string? PhoneIp { get; init; }
     public string? ActiveVpnPackage { get; init; }
@@ -44,14 +44,14 @@ public sealed class AdbBridgeService
         var usbSerial = FindUsbDevice(devices, settings.UsbSerial);
         var wifiTarget = $"{settings.PhoneIp}:{settings.AdbPort}";
         string? chosenTarget = null;
-        string transportLabel = "متصل نیست";
+        string transportLabel = Loc.Tr("متصل نیست", "Disconnected");
 
         if (settings.Mode == ConnectionMode.UsbOnly)
         {
             if (usbSerial is not null)
             {
                 chosenTarget = usbSerial;
-                transportLabel = $"کابل USB ({usbSerial})";
+                transportLabel = Loc.Tr($"کابل USB ({usbSerial})", $"USB ({usbSerial})");
             }
         }
         else if (settings.Mode == ConnectionMode.WifiOnly)
@@ -68,7 +68,7 @@ public sealed class AdbBridgeService
             }
 
             if (chosenTarget is not null)
-                transportLabel = $"بی‌سیم Wi-Fi ({chosenTarget})";
+                transportLabel = Loc.Tr($"بی‌سیم Wi-Fi ({chosenTarget})", $"Wi-Fi ({chosenTarget})");
         }
         else
         {
@@ -97,7 +97,7 @@ public sealed class AdbBridgeService
                 if (usbSerial is not null)
                 {
                     chosenTarget = usbSerial;
-                    transportLabel = $"خودکار / USB ({usbSerial})";
+                    transportLabel = Loc.Tr($"خودکار / USB ({usbSerial})", $"Auto / USB ({usbSerial})");
                 }
             }
 
@@ -105,7 +105,7 @@ public sealed class AdbBridgeService
             {
                 chosenTarget = await DiscoverWifiTargetAsync(adbPath, settings, devices, ct).ConfigureAwait(false);
                 if (chosenTarget is not null)
-                    transportLabel = $"خودکار / Wi-Fi ({chosenTarget})";
+                    transportLabel = Loc.Tr($"خودکار / Wi-Fi ({chosenTarget})", $"Auto / Wi-Fi ({chosenTarget})");
             }
         }
 
@@ -115,10 +115,10 @@ public sealed class AdbBridgeService
             _cachedVpnPkg = null;
             _usedFallbackRelay = false;
             var msg = settings.Mode == ConnectionMode.UsbOnly
-                ? "گوشی از طریق کابل USB پیدا نشد. کابل و USB Debugging را بررسی کنید."
+                ? Loc.Tr("گوشی از طریق کابل USB پیدا نشد. کابل و USB Debugging را بررسی کنید.", "Phone not found over USB. Check your cable and USB Debugging.")
                 : string.IsNullOrWhiteSpace(settings.PhoneIp)
-                    ? "گوشی در شبکه پیدا نشد. کابل USB را وصل کنید یا با «اتصال بی‌سیم (QR / کد ۶ رقمی)» جفت‌سازی کنید."
-                    : $"گوشی روی {wifiTarget} پیدا نشد. مطمئن شوید هر دو به یک وای‌فای وصل هستند (در صورت ریست شدن گوشی، یک بار کابل USB را وصل کنید).";
+                    ? Loc.Tr("گوشی در شبکه پیدا نشد. کابل USB را وصل کنید یا با «اتصال بی‌سیم (QR / کد ۶ رقمی)» جفت‌سازی کنید.", "Phone not found on the network. Connect via USB or use Wireless Pairing (QR / PIN).")
+                    : Loc.Tr($"گوشی روی {wifiTarget} پیدا نشد. مطمئن شوید هر دو به یک وای‌فای وصل هستند (در صورت ریست شدن گوشی، یک بار کابل USB را وصل کنید).", $"Phone not found at {wifiTarget}. Ensure both devices share the same Wi-Fi (or plug USB in once after reboot).");
             throw new InvalidOperationException(msg);
         }
 
@@ -141,7 +141,9 @@ public sealed class AdbBridgeService
                 ActiveVpnPackage = probe.PackageName,
                 IsPhoneVpnActive = false,
                 IsSocksPortOpen = false,
-                WarningMessage = "هیچ VPN فعالی روی گوشی پیدا نشد (در انتظار روشن شدن VPN).",
+                WarningMessage = Loc.Tr(
+                    "هیچ VPN فعالی روی گوشی پیدا نشد (در انتظار روشن شدن VPN).",
+                    "No active VPN detected on the phone (waiting for VPN to start)."),
             };
         }
 
@@ -235,7 +237,9 @@ public sealed class AdbBridgeService
                 ActiveVpnPackage = probe.PackageName,
                 IsPhoneVpnActive = true,
                 IsSocksPortOpen = false,
-                WarningMessage = $"VPN «{appDisplay}» روی گوشی فعال است، ولی پورت محلی SOCKS5 یا رله داخلی آماده نشد.",
+                WarningMessage = Loc.Tr(
+                    $"VPN «{appDisplay}» روی گوشی فعال است، ولی پورت محلی SOCKS5 یا رله داخلی آماده نشد.",
+                    $"VPN \"{appDisplay}\" is active on the phone, but neither a local SOCKS5 port nor the built-in relay is ready."),
             };
         }
 
@@ -262,7 +266,7 @@ public sealed class AdbBridgeService
         "com.v2ray.ang" => "v2rayNG",
         "com.iranip.vpn" => "IranIP VPN",
         "app.hiddify.com" => "Hiddify",
-        null or "" => "VPN گوشی",
+        null or "" => Loc.Tr("VPN گوشی", "Phone VPN"),
         _ => packageName,
     };
 
@@ -311,8 +315,8 @@ public sealed class AdbBridgeService
         {
             throw new InvalidOperationException(
                 string.IsNullOrWhiteSpace(combined)
-                    ? "جفت‌سازی بی‌سیم با گوشی ناموفق بود."
-                    : $"جفت‌سازی ناموفق بود: {combined}");
+                    ? Loc.Tr("جفت‌سازی بی‌سیم با گوشی ناموفق بود.", "Wireless pairing with phone failed.")
+                    : Loc.Tr($"جفت‌سازی ناموفق بود: {combined}", $"Pairing failed: {combined}"));
         }
 
         // Wait briefly for Android to publish _adb-tls-connect._tcp after pairing.
@@ -509,18 +513,20 @@ public sealed class AdbBridgeService
     public async Task<string> InstallCompanionApkAsync(AppSettings settings, string apkPath, CancellationToken ct)
     {
         if (!File.Exists(apkPath))
-            throw new FileNotFoundException($"فایل APK پیدا نشد: {apkPath}");
+            throw new FileNotFoundException(Loc.Tr($"فایل APK پیدا نشد: {apkPath}", $"APK file not found: {apkPath}"));
 
         var adbPath = settings.ResolveAdbPath();
         var devices = await GetDevicesAsync(adbPath, ct).ConfigureAwait(false);
         var target = FindUsbDevice(devices, settings.UsbSerial)
             ?? devices.FirstOrDefault(d => d.Value == "device").Key
-            ?? throw new InvalidOperationException("هیچ گوشی متصلی با ADB پیدا نشد. ابتدا کابل USB را وصل کنید یا جفت‌سازی بی‌سیم را انجام دهید.");
+            ?? throw new InvalidOperationException(Loc.Tr(
+                "هیچ گوشی متصلی با ADB پیدا نشد. ابتدا کابل USB را وصل کنید یا جفت‌سازی بی‌سیم را انجام دهید.",
+                "No ADB-connected phone found. Connect via USB cable or pair wirelessly first."));
 
         var res = await RunAdbAsync(adbPath, ["-s", target, "install", "-r", apkPath], 30000, ct).ConfigureAwait(false);
         var combined = $"{res.Stdout}\n{res.Stderr}".Trim();
         if (res.ExitCode != 0 || !combined.Contains("Success", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException($"نصب ناموفق بود: {combined}");
+            throw new InvalidOperationException(Loc.Tr($"نصب ناموفق بود: {combined}", $"APK install failed: {combined}"));
 
         return target;
     }
@@ -530,15 +536,19 @@ public sealed class AdbBridgeService
         var adbPath = settings.ResolveAdbPath();
         var devices = await GetDevicesAsync(adbPath, ct).ConfigureAwait(false);
         var usbSerial = FindUsbDevice(devices, settings.UsbSerial)
-            ?? throw new InvalidOperationException("برای فعال‌سازی حالت بی‌سیم، ابتدا گوشی را با کابل USB وصل کنید.");
+            ?? throw new InvalidOperationException(Loc.Tr(
+                "برای فعال‌سازی حالت بی‌سیم، ابتدا گوشی را با کابل USB وصل کنید.",
+                "Connect the phone with a USB cable first to enable wireless mode."));
 
         var ip = await PrepareWifiFromUsbAsync(adbPath, usbSerial, settings, ct).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("آدرس IP وای‌فای گوشی خوانده نشد. آیا وای‌فای گوشی وصل است؟");
+            ?? throw new InvalidOperationException(Loc.Tr(
+                "آدرس IP وای‌فای گوشی خوانده نشد. آیا وای‌فای گوشی وصل است؟",
+                "Could not detect the phone's Wi-Fi IP address. Is Wi-Fi connected?"));
 
         var wifiTarget = $"{ip}:{settings.AdbPort}";
         var connected = await TryConnectWifiAsync(adbPath, wifiTarget, await GetDevicesAsync(adbPath, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
         if (connected is null)
-            throw new InvalidOperationException($"اتصال به {wifiTarget} برقرار نشد.");
+            throw new InvalidOperationException(Loc.Tr($"اتصال به {wifiTarget} برقرار نشد.", $"Could not connect to {wifiTarget}."));
 
         _tcpIpPreparedThisSession = true;
         return ip;
@@ -893,7 +903,9 @@ public sealed class AdbBridgeService
         if (fwdRes.ExitCode != 0)
         {
             var detail = string.IsNullOrWhiteSpace(fwdRes.Stderr) ? fwdRes.Stdout : fwdRes.Stderr;
-            throw new InvalidOperationException($"خطا در ایجاد تونل ADB روی {targetSerial}: {detail.Trim()}");
+            throw new InvalidOperationException(Loc.Tr(
+                $"خطا در ایجاد تونل ADB روی {targetSerial}: {detail.Trim()}",
+                $"Failed to forward ADB port on {targetSerial}: {detail.Trim()}"));
         }
     }
 
@@ -933,7 +945,7 @@ public sealed class AdbBridgeService
             psi.ArgumentList.Add(arg);
 
         using var proc = Process.Start(psi)
-            ?? throw new InvalidOperationException("اجرای adb.exe ناموفق بود.");
+            ?? throw new InvalidOperationException(Loc.Tr("اجرای adb.exe ناموفق بود.", "Failed to launch adb.exe."));
 
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeoutCts.CancelAfter(timeoutMs);

@@ -135,7 +135,9 @@ public static class WindowsProxyManager
     private static void Apply(WindowsProxyBackup state)
     {
         using var key = Registry.CurrentUser.CreateSubKey(InternetSettingsSubKey, writable: true)
-            ?? throw new InvalidOperationException("دسترسی به تنظیمات پراکسی ویندوز در رجیستری امکان‌پذیر نبود.");
+            ?? throw new InvalidOperationException(Loc.Tr(
+                "دسترسی به تنظیمات پراکسی ویندوز در رجیستری امکان‌پذیر نبود.",
+                "Could not access Windows proxy settings in the user registry."));
 
         key.SetValue("ProxyEnable", state.ProxyEnable, RegistryValueKind.DWord);
         SetOrDeleteString(key, "ProxyServer", state.ProxyServer);

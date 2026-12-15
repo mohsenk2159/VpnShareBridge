@@ -27,6 +27,7 @@
 | 🔄 **Embedded Relay Fallback** | Built-in `dalvikvm` SOCKS5 relay (`vpnshare_socks.jar`) automatically handles VPN apps without native SOCKS ports (e.g. Tailscale) | رله داخلی خودکار برای VPNهایی که پورت SOCKS5 محلی ندارند (مانند Tailscale و WireGuard) |
 | 🧹 **Bulletproof Cleanup** | Saves previous proxy settings and restores normal internet on Stop, Exit, Windows Sign-out, crash recovery, or `--restore` | ذخیره تنظیمات قبلی و بازگردانی ۱۰۰٪ عادی اینترنت هنگام خاموش کردن، خروج، خاموشی ویندوز یا دستور `--restore` |
 | 🌐 **Zero DNS Leaks** | Sends hostnames directly through SOCKS5 (`ATYP = 0x03`) so DNS resolves inside your phone's VPN tunnel | ارسال مستقیم نام دامنه (`ATYP = 0x03`) برای جلوگیری از نشت DNS و عبور کامل ترافیک مرورگر از تونل گوشی |
+| 🗣️ **Bilingual UI (`EN` / `فارسی`)** | Built-in live English (LTR) & Persian (RTL) switcher in both Windows and Android apps | دکمه تغییر آنی زبان انگلیسی (چپ‌چین) و فارسی (راست‌چین) در هر دو برنامه ویندوز و اندروید |
 
 ---
 

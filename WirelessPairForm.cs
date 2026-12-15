@@ -44,7 +44,8 @@ public sealed class WirelessPairForm : Form
         _settings = settings;
         _adbService = adbService;
 
-        Text = "اتصال بی‌سیم بدون کابل (Wi-Fi Pairing)";
+        var en = Loc.IsEnglish;
+        Text = Loc.Tr("اتصال بی‌سیم بدون کابل (Wi-Fi Pairing)", "Wireless Pairing (No USB Cable)");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
@@ -53,12 +54,12 @@ public sealed class WirelessPairForm : Form
         ForeColor = TextPrimary;
         Font = new Font("Segoe UI", 9.5f);
         ClientSize = new Size(440, 505);
-        RightToLeft = RightToLeft.Yes;
+        RightToLeft = en ? RightToLeft.No : RightToLeft.Yes;
         RightToLeftLayout = false;
 
         var lblTitle = new Label
         {
-            Text = "جفت‌سازی بی‌سیم گوشی بدون نیاز به کابل USB",
+            Text = Loc.Tr("جفت‌سازی بی‌سیم گوشی بدون نیاز به کابل USB", "Pair Android Wirelessly Without a USB Cable"),
             Font = new Font("Segoe UI Semibold", 11.5f, FontStyle.Bold),
             ForeColor = TextPrimary,
             Location = new Point(18, 12),
@@ -67,7 +68,9 @@ public sealed class WirelessPairForm : Form
         };
         var lblSteps = new Label
         {
-            Text = "در گوشی وارد Settings ← Developer options ← Wireless debugging شوید و دکمه بالای صفحه را روشن کنید.",
+            Text = Loc.Tr(
+                "در گوشی وارد Settings ← Developer options ← Wireless debugging شوید و دکمه بالای صفحه را روشن کنید.",
+                "On your phone go to Settings -> Developer options -> Wireless debugging and turn it ON."),
             Font = new Font("Segoe UI", 8.5f),
             ForeColor = TextMuted,
             Location = new Point(18, 38),
@@ -82,7 +85,7 @@ public sealed class WirelessPairForm : Form
         };
 
         // Tab 1: QR Code
-        var tabQr = new TabPage("اسکن QR Code (سریع)")
+        var tabQr = new TabPage(Loc.Tr("اسکن QR Code (سریع)", "Scan QR Code (Fast)"))
         {
             BackColor = CardBg,
             ForeColor = TextPrimary,
@@ -90,7 +93,9 @@ public sealed class WirelessPairForm : Form
 
         var lblQrHint = new Label
         {
-            Text = "⚠️ با دوربین عادی اسکن نکنید! داخل خود Wireless debugging روی «Pair device with QR code» بزنید و اسکن کنید:",
+            Text = Loc.Tr(
+                "⚠️ با دوربین عادی اسکن نکنید! داخل خود Wireless debugging روی «Pair device with QR code» بزنید و اسکن کنید:",
+                "Do NOT use the normal camera! Inside Wireless debugging tap \"Pair device with QR code\" and scan:"),
             Font = new Font("Segoe UI", 8.8f),
             ForeColor = TextPrimary,
             Location = new Point(14, 8),
@@ -115,7 +120,7 @@ public sealed class WirelessPairForm : Form
 
         _lblQrStatus = new Label
         {
-            Text = "در انتظار اسکن QR توسط گوشی...",
+            Text = Loc.Tr("در انتظار اسکن QR توسط گوشی...", "Waiting for phone to scan QR code..."),
             Font = new Font("Segoe UI", 9f),
             ForeColor = AccentAmber,
             Location = new Point(14, 286),
@@ -125,7 +130,7 @@ public sealed class WirelessPairForm : Form
 
         _btnRegenerateQr = new Button
         {
-            Text = "ساخت QR جدید",
+            Text = Loc.Tr("ساخت QR جدید", "Regenerate QR"),
             Location = new Point(122, 334),
             Size = new Size(152, 34),
             FlatStyle = FlatStyle.Flat,
@@ -139,7 +144,7 @@ public sealed class WirelessPairForm : Form
         tabQr.Controls.AddRange(new Control[] { lblQrHint, qrHolder, _lblQrStatus, _btnRegenerateQr });
 
         // Tab 2: 6-digit pairing code
-        var tabCode = new TabPage("کد ۶ رقمی (Pairing Code)")
+        var tabCode = new TabPage(Loc.Tr("کد ۶ رقمی (Pairing Code)", "6-Digit Pairing Code"))
         {
             BackColor = CardBg,
             ForeColor = TextPrimary,
@@ -147,7 +152,9 @@ public sealed class WirelessPairForm : Form
 
         var lblCodeHint = new Label
         {
-            Text = "داخل Wireless debugging روی «Pair device with pairing code» بزنید و تا پنجره کد روی گوشی باز است، کد ۶ رقمی را پایین وارد کنید (IP و پورت خودکار پیدا می‌شود):",
+            Text = Loc.Tr(
+                "داخل Wireless debugging روی «Pair device with pairing code» بزنید و تا پنجره کد روی گوشی باز است، کد ۶ رقمی را پایین وارد کنید (IP و پورت خودکار پیدا می‌شود):",
+                "Tap \"Pair device with pairing code\" inside Wireless debugging and enter the 6-digit code below while the dialog stays open on your phone (IP & port are auto-discovered):"),
             Font = new Font("Segoe UI", 8.8f),
             ForeColor = TextPrimary,
             Location = new Point(16, 12),
@@ -157,7 +164,7 @@ public sealed class WirelessPairForm : Form
 
         _lblMdnsCodeStatus = new Label
         {
-            Text = "در حال جستجوی گوشی در وای‌فای (mDNS)...",
+            Text = Loc.Tr("در حال جستجوی گوشی در وای‌فای (mDNS)...", "Searching for phone on Wi-Fi (mDNS)..."),
             Font = new Font("Segoe UI", 9f),
             ForeColor = AccentAmber,
             Location = new Point(16, 84),
@@ -167,15 +174,15 @@ public sealed class WirelessPairForm : Form
 
         var lblPairCode = new Label
         {
-            Text = "کد ۶ رقمی جفت‌سازی:",
-            Location = new Point(236, 136),
+            Text = Loc.Tr("کد ۶ رقمی جفت‌سازی:", "6-Digit Pairing Code:"),
+            Location = new Point(en ? 16 : 236, 136),
             Size = new Size(144, 26),
             ForeColor = TextMuted,
             TextAlign = ContentAlignment.MiddleLeft,
         };
         _txtPairCode = new TextBox
         {
-            Location = new Point(20, 134),
+            Location = new Point(en ? 170 : 20, 134),
             Size = new Size(210, 30),
             BackColor = InputBg,
             ForeColor = TextPrimary,
@@ -184,33 +191,33 @@ public sealed class WirelessPairForm : Form
             RightToLeft = RightToLeft.No,
             TextAlign = HorizontalAlignment.Center,
             MaxLength = 10,
-            PlaceholderText = "مثال: 482913",
+            PlaceholderText = Loc.Tr("مثال: 482913", "e.g. 482913"),
         };
 
         var lblEndpoint = new Label
         {
-            Text = "آدرس IP:Port گوشی:",
-            Location = new Point(206, 182),
+            Text = Loc.Tr("آدرس IP:Port گوشی:", "Phone IP:Port:"),
+            Location = new Point(en ? 16 : 206, 182),
             Size = new Size(174, 24),
             ForeColor = TextMuted,
             TextAlign = ContentAlignment.MiddleLeft,
         };
         _txtPairEndpoint = new TextBox
         {
-            Location = new Point(20, 180),
+            Location = new Point(en ? 200 : 20, 180),
             Size = new Size(180, 26),
             BackColor = InputBg,
             ForeColor = TextPrimary,
             BorderStyle = BorderStyle.FixedSingle,
             RightToLeft = RightToLeft.No,
             TextAlign = HorizontalAlignment.Center,
-            PlaceholderText = "192.168.10.x:xxxxx",
+            PlaceholderText = "192.168.x.x:xxxxx",
         };
         _txtPairEndpoint.KeyPress += (_, _) => _endpointManuallyEdited = true;
 
         _btnPairWithCode = new Button
         {
-            Text = "جفت‌سازی و اتصال بی‌سیم",
+            Text = Loc.Tr("جفت‌سازی و اتصال بی‌سیم", "Pair & Connect Wirelessly"),
             Location = new Point(20, 232),
             Size = new Size(360, 44),
             FlatStyle = FlatStyle.Flat,
@@ -224,7 +231,9 @@ public sealed class WirelessPairForm : Form
 
         var lblManualNote = new Label
         {
-            Text = "نکته: اگر گوشی خودکار پیدا نشد، IP و Port نمایش‌داده‌شده در پنجره Pairing گوشی را بالا وارد کنید.",
+            Text = Loc.Tr(
+                "نکته: اگر گوشی خودکار پیدا نشد، IP و Port نمایش‌داده‌شده در پنجره Pairing گوشی را بالا وارد کنید.",
+                "Tip: If your phone isn't auto-discovered, type the IP:Port shown inside the phone's pairing popup above."),
             Font = new Font("Segoe UI", 8f),
             ForeColor = TextMuted,
             Location = new Point(16, 294),
@@ -306,7 +315,7 @@ public sealed class WirelessPairForm : Form
             _qrBitmap?.Dispose();
             _qrBitmap = freshBmp;
 
-            _lblQrStatus.Text = "در انتظار اسکن QR توسط گوشی...";
+            _lblQrStatus.Text = Loc.Tr("در انتظار اسکن QR توسط گوشی...", "Waiting for phone to scan QR code...");
             _lblQrStatus.ForeColor = AccentAmber;
         }
 
@@ -354,7 +363,9 @@ public sealed class WirelessPairForm : Form
                     BeginInvoke(() =>
                     {
                         if (IsDisposed) return;
-                        _lblMdnsCodeStatus.Text = $"گوشی پیدا شد: {latest.Ip}:{latest.Port} — کد ۶ رقمی را وارد کنید.";
+                        _lblMdnsCodeStatus.Text = Loc.Tr(
+                            $"گوشی پیدا شد: {latest.Ip}:{latest.Port} — کد ۶ رقمی را وارد کنید.",
+                            $"Phone discovered at {latest.Ip}:{latest.Port} — enter 6-digit code.");
                         _lblMdnsCodeStatus.ForeColor = AccentGreen;
                         if (!_endpointManuallyEdited)
                             _txtPairEndpoint.Text = $"{latest.Ip}:{latest.Port}";
@@ -388,20 +399,37 @@ public sealed class WirelessPairForm : Form
 
         if (string.IsNullOrWhiteSpace(rawEndpoint))
         {
-            MessageBox.Show(this, "هنوز آدرس IP:Port گوشی پیدا نشد. مطمئن شوید گزینه Pair device with pairing code روی گوشی باز است یا آدرس را دستی وارد کنید.", "آدرس نامشخص", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(
+                this,
+                Loc.Tr(
+                    "هنوز آدرس IP:Port گوشی پیدا نشد. مطمئن شوید گزینه Pair device with pairing code روی گوشی باز است یا آدرس را دستی وارد کنید.",
+                    "Phone IP:Port not discovered yet. Keep \"Pair device with pairing code\" open on your phone or enter IP:Port manually."),
+                Loc.Tr("آدرس نامشخص", "Missing Endpoint"),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             return;
         }
 
         var colon = rawEndpoint.LastIndexOf(':');
         if (colon <= 0 || !int.TryParse(rawEndpoint[(colon + 1)..], out var pairPort) || pairPort is <= 0 or > 65535)
         {
-            MessageBox.Show(this, "فرمت آدرس باید به شکل IP:Port باشد (مثال: 192.168.10.98:37123).", "فرمت نادرست", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(
+                this,
+                Loc.Tr("فرمت آدرس باید به شکل IP:Port باشد (مثال: 192.168.1.98:37123).", "Address format must be IP:Port (example: 192.168.1.98:37123)."),
+                Loc.Tr("فرمت نادرست", "Invalid Format"),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             return;
         }
 
         if (code.Length < 4)
         {
-            MessageBox.Show(this, "لطفاً کد عددی نمایش‌داده‌شده روی گوشی را وارد کنید.", "کد ناقص", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(
+                this,
+                Loc.Tr("لطفاً کد عددی نمایش‌داده‌شده روی گوشی را وارد کنید.", "Please enter the numeric pairing code shown on your phone."),
+                Loc.Tr("کد ناقص", "Invalid Code"),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             return;
         }
 
@@ -421,7 +449,7 @@ public sealed class WirelessPairForm : Form
             _btnPairWithCode.Enabled = false;
             _btnRegenerateQr.Enabled = false;
             var targetLbl = isQr ? _lblQrStatus : _lblMdnsCodeStatus;
-            targetLbl.Text = $"در حال جفت‌سازی با {ip}:{pairPort}...";
+            targetLbl.Text = Loc.Tr($"در حال جفت‌سازی با {ip}:{pairPort}...", $"Pairing with {ip}:{pairPort}...");
             targetLbl.ForeColor = AccentAmber;
         });
 
@@ -434,7 +462,7 @@ public sealed class WirelessPairForm : Form
             {
                 if (IsDisposed) return;
                 var targetLbl = isQr ? _lblQrStatus : _lblMdnsCodeStatus;
-                targetLbl.Text = $"جفت‌سازی و اتصال موفق به {connected}";
+                targetLbl.Text = Loc.Tr($"جفت‌سازی و اتصال موفق به {connected}", $"Paired and connected to {connected}");
                 targetLbl.ForeColor = AccentGreen;
                 DialogResult = DialogResult.OK;
                 Close();
@@ -451,7 +479,7 @@ public sealed class WirelessPairForm : Form
                 _btnPairWithCode.Enabled = true;
                 _btnRegenerateQr.Enabled = true;
                 if (!isQr)
-                    MessageBox.Show(this, ex.Message, "خطا در جفت‌سازی بی‌سیم", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, ex.Message, Loc.Tr("خطا در جفت‌سازی بی‌سیم", "Wireless Pairing Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             });
             if (isQr)
                 await GenerateFreshQrAsync();

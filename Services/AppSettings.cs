@@ -27,6 +27,7 @@ public sealed class AppSettings
     public string CompanionPin { get; set; } = string.Empty;
     public bool KeepInTrayOnClose { get; set; } = false;
     public bool AutoStartMonitor { get; set; } = false;
+    public string Language { get; set; } = "fa";
 
     public static string DataDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -112,6 +113,8 @@ public sealed class AppSettings
                 return candidate;
         }
 
-        throw new FileNotFoundException("فایل adb.exe پیدا نشد. لطفاً مسیر ADB را در تنظیمات بررسی کنید.");
+        throw new FileNotFoundException(Loc.Tr(
+            "فایل adb.exe پیدا نشد. لطفاً مسیر ADB را در تنظیمات بررسی کنید.",
+            "adb.exe was not found. Install Android Platform-Tools next to the app or add adb to PATH."));
     }
 }

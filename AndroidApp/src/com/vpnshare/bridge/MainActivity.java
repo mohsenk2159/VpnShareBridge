@@ -40,17 +40,26 @@ public final class MainActivity extends Activity {
     private static final int ACCENT_AMBER = Color.parseColor("#F59E0B");
     private static final int ACCENT_SLATE = Color.parseColor("#475569");
 
+    private LinearLayout rootLayout;
+    private TextView subHeader;
+    private Button btnLang;
     private TextView lblStatusTitle;
     private TextView lblStatusSub;
     private LinearLayout bannerLayout;
+    private TextView keyShareState;
     private TextView valShareState;
+    private TextView keyVpnState;
     private TextView valVpnState;
+    private TextView keyLanAccessState;
     private TextView valLanAccessState;
+    private TextView keyLanAddr;
     private TextView valLanAddr;
+    private TextView keyPinCode;
     private TextView valPinCode;
     private Button btnToggle;
     private Button btnNewPin;
     private CheckBox chkRequirePin;
+    private TextView noteText;
 
     private ConnectivityManager.NetworkCallback vpnCallback;
 
@@ -117,20 +126,37 @@ public final class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(20), dp(28), dp(20), dp(24));
+        rootLayout = root;
+
+        LinearLayout headerRow = new LinearLayout(this);
+        headerRow.setOrientation(LinearLayout.HORIZONTAL);
+        headerRow.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView header = new TextView(this);
         header.setText("VpnShare Bridge Mobile");
         header.setTextColor(TEXT_PRIMARY);
-        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
         header.setTypeface(null, Typeface.BOLD);
-        header.setGravity(Gravity.END);
-        root.addView(header);
+        LinearLayout.LayoutParams hdrLp = new LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        headerRow.addView(header, hdrLp);
 
-        TextView subHeader = new TextView(this);
-        subHeader.setText("اپ همراه اختیاری برای اتصال آسان لپ‌تاپ بدون کابل و بدون ADB");
+        btnLang = new Button(this);
+        btnLang.setAllCaps(false);
+        btnLang.setTextColor(TEXT_PRIMARY);
+        btnLang.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        btnLang.setTypeface(null, Typeface.BOLD);
+        btnLang.setBackground(roundedRect(ACCENT_SLATE, 8, CARD_BORDER));
+        btnLang.setPadding(dp(12), dp(6), dp(12), dp(6));
+        btnLang.setMinHeight(0);
+        btnLang.setMinimumHeight(0);
+        btnLang.setOnClickListener(v -> toggleLanguage());
+        headerRow.addView(btnLang);
+        root.addView(headerRow);
+
+        subHeader = new TextView(this);
         subHeader.setTextColor(TEXT_MUTED);
         subHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        subHeader.setGravity(Gravity.END);
         subHeader.setPadding(0, dp(4), 0, dp(18));
         root.addView(subHeader);
 
@@ -145,13 +171,11 @@ public final class MainActivity extends Activity {
         lblStatusTitle.setTextColor(TEXT_PRIMARY);
         lblStatusTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         lblStatusTitle.setTypeface(null, Typeface.BOLD);
-        lblStatusTitle.setGravity(Gravity.END);
         bannerLayout.addView(lblStatusTitle);
 
         lblStatusSub = new TextView(this);
         lblStatusSub.setTextColor(TEXT_MUTED);
         lblStatusSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        lblStatusSub.setGravity(Gravity.END);
         lblStatusSub.setPadding(0, dp(4), 0, 0);
         bannerLayout.addView(lblStatusSub);
 
@@ -160,11 +184,16 @@ public final class MainActivity extends Activity {
         bannerLp.bottomMargin = dp(12);
         statusCard.addView(bannerLayout, bannerLp);
 
-        valShareState = addRow(statusCard, "وضعیت اشتراک:");
-        valVpnState = addRow(statusCard, "VPN گوشی:");
-        valLanAccessState = addRow(statusCard, "مسیر وای‌فای (LAN):");
-        valLanAddr = addRow(statusCard, "آدرس وای‌فای:");
-        valPinCode = addRow(statusCard, "کد اتصال (PIN):");
+        TextView[] r1 = addRowPair(statusCard);
+        keyShareState = r1[0]; valShareState = r1[1];
+        TextView[] r2 = addRowPair(statusCard);
+        keyVpnState = r2[0]; valVpnState = r2[1];
+        TextView[] r3 = addRowPair(statusCard);
+        keyLanAccessState = r3[0]; valLanAccessState = r3[1];
+        TextView[] r4 = addRowPair(statusCard);
+        keyLanAddr = r4[0]; valLanAddr = r4[1];
+        TextView[] r5 = addRowPair(statusCard);
+        keyPinCode = r5[0]; valPinCode = r5[1];
 
         LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -189,11 +218,9 @@ public final class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(BridgeService.PREFS_NAME, MODE_PRIVATE);
 
         chkRequirePin = new CheckBox(this);
-        chkRequirePin.setText("محافظت با کد اتصال (PIN) روی وای‌فای");
         chkRequirePin.setTextColor(TEXT_PRIMARY);
         chkRequirePin.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         chkRequirePin.setChecked(prefs.getBoolean(BridgeService.KEY_REQUIRE_PIN, true));
-        chkRequirePin.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         chkRequirePin.setOnCheckedChangeListener((buttonView, isChecked) -> {
             prefs.edit().putBoolean(BridgeService.KEY_REQUIRE_PIN, isChecked).apply();
             restartIfRunning();
@@ -203,7 +230,6 @@ public final class MainActivity extends Activity {
 
         btnNewPin = new Button(this);
         btnNewPin.setAllCaps(false);
-        btnNewPin.setText("ساخت کد اتصال جدید");
         btnNewPin.setTextColor(TEXT_PRIMARY);
         btnNewPin.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         btnNewPin.setBackground(roundedRect(ACCENT_SLATE, 8, 0));
@@ -219,13 +245,11 @@ public final class MainActivity extends Activity {
 
         root.addView(secCard, cardLp);
 
-        TextView note = new TextView(this);
-        note.setText("راهنما: ابتدا هر VPN دلخواه (Iran IP Connect، MahsaNG، Tailscale و...) را در گوشی وصل کنید، سپس دکمه بالا را بزنید. برنامه VpnShareBridge.exe روی لپ‌تاپ خودکار این گوشی را در وای‌فای پیدا می‌کند (بدون نیاز به کابل یا Developer Options).");
-        note.setTextColor(TEXT_MUTED);
-        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        note.setGravity(Gravity.END);
-        note.setLineSpacing(dp(3), 1f);
-        root.addView(note);
+        noteText = new TextView(this);
+        noteText.setTextColor(TEXT_MUTED);
+        noteText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        noteText.setLineSpacing(dp(3), 1f);
+        root.addView(noteText);
 
         scroll.addView(root);
         setContentView(scroll);
@@ -265,54 +289,107 @@ public final class MainActivity extends Activity {
         }, 300);
     }
 
+    private void toggleLanguage() {
+        SharedPreferences prefs = getSharedPreferences(BridgeService.PREFS_NAME, MODE_PRIVATE);
+        String next = BridgeService.isEnglish(this) ? "fa" : "en";
+        prefs.edit().putString(BridgeService.KEY_LANG, next).apply();
+        if (BridgeService.isRunning) {
+            Intent refresh = new Intent(this, BridgeService.class);
+            refresh.setAction(BridgeService.ACTION_REFRESH_LANG);
+            startService(refresh);
+        }
+        refreshUi();
+    }
+
     private void refreshUi() {
         boolean running = BridgeService.isRunning;
         boolean vpnOn = BridgeService.checkVpnActive(this);
         boolean lanBlocked = vpnOn && BridgeService.isLanBlockedByActiveVpn(this);
         String ip = BridgeService.getLanIpv4Address();
         SharedPreferences prefs = getSharedPreferences(BridgeService.PREFS_NAME, MODE_PRIVATE);
+        boolean en = BridgeService.isEnglish(this);
         boolean requirePin = prefs.getBoolean(BridgeService.KEY_REQUIRE_PIN, true);
         String pin = prefs.getString(BridgeService.KEY_PIN, "123456");
 
+        rootLayout.setLayoutDirection(en ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+        btnLang.setText(en ? "فارسی" : "EN");
+        subHeader.setText(en
+            ? "Optional companion app for easy Wi-Fi VPN sharing without USB or ADB"
+            : "اپ همراه اختیاری برای اتصال آسان لپ‌تاپ بدون کابل و بدون ADB");
+        keyShareState.setText(en ? "Share Status:" : "وضعیت اشتراک:");
+        keyVpnState.setText(en ? "Phone VPN:" : "VPN گوشی:");
+        keyLanAccessState.setText(en ? "LAN Wi-Fi Path:" : "مسیر وای‌فای (LAN):");
+        keyLanAddr.setText(en ? "Wi-Fi Address:" : "آدرس وای‌فای:");
+        keyPinCode.setText(en ? "Access PIN:" : "کد اتصال (PIN):");
+        chkRequirePin.setText(en ? "Protect with 6-digit PIN over Wi-Fi" : "محافظت با کد اتصال (PIN) روی وای‌فای");
+        btnNewPin.setText(en ? "Generate New PIN" : "ساخت کد اتصال جدید");
+        noteText.setText(en
+            ? "Guide: Connect any VPN (MahsaNG, v2rayNG, Hiddify, Iran IP Connect, Tailscale, etc.) first, then tap Start above. Enable \"Bypass LAN\" in your VPN app settings so Android allows incoming Wi-Fi proxy connections without ADB."
+            : "راهنما: ابتدا هر VPN دلخواه (Iran IP Connect، MahsaNG، Tailscale و...) را در گوشی وصل کنید، سپس دکمه بالا را بزنید. برنامه VpnShareBridge.exe روی لپ‌تاپ خودکار این گوشی را در وای‌فای پیدا می‌کند (در صورت مسدود بودن LAN، گزینه Bypass LAN را در تنظیمات VPN روشن کنید).");
+
         if (running && vpnOn && lanBlocked) {
             bannerLayout.setBackground(roundedRect(Color.parseColor("#4A2C12"), 10, 0));
-            lblStatusTitle.setText("هشدار: VPN فعلی مسیر شبکه محلی (LAN) را بسته است");
-            lblStatusSub.setText("اندروید وقتی Bypass LAN خاموش باشد، اتصال وای‌فای به اپ‌های گوشی را مسدود می‌کند. در تنظیمات برنامه VPN گزینه «Bypass LAN» را روشن و VPN را قطع و وصل کنید؛ یا روی لپ‌تاپ حالت «هوشمند خودکار» (USB / Wireless Debugging) را بزنید.");
+            lblStatusTitle.setText(en
+                ? "Warning: Active VPN blocks local Wi-Fi (LAN)"
+                : "هشدار: VPN فعلی مسیر شبکه محلی (LAN) را بسته است");
+            lblStatusSub.setText(en
+                ? "Android blocks incoming Wi-Fi app ports when Bypass LAN is OFF. Enable \"Bypass LAN\" in your VPN app settings and reconnect VPN, or use Auto (USB / Wireless Debugging) mode on PC."
+                : "اندروید وقتی Bypass LAN خاموش باشد، اتصال وای‌فای به اپ‌های گوشی را مسدود می‌کند. در تنظیمات برنامه VPN گزینه «Bypass LAN» را روشن و VPN را قطع و وصل کنید؛ یا روی لپ‌تاپ حالت «خودکار» (USB / Wireless Debugging) را بزنید.");
         } else if (running && vpnOn) {
             bannerLayout.setBackground(roundedRect(Color.parseColor("#10443B"), 10, 0));
-            lblStatusTitle.setText("فعال — آماده اتصال لپ‌تاپ به VPN");
-            lblStatusSub.setText("برنامه لپ‌تاپ در همین وای‌فای به‌صورت خودکار گوشی را پیدا می‌کند.");
+            lblStatusTitle.setText(en
+                ? "Active — Ready for Windows Connection"
+                : "فعال — آماده اتصال لپ‌تاپ به VPN");
+            lblStatusSub.setText(en
+                ? "VpnShareBridge.exe on your PC will auto-discover this phone on Wi-Fi."
+                : "برنامه لپ‌تاپ در همین وای‌فای به‌صورت خودکار گوشی را پیدا می‌کند.");
         } else if (running) {
             bannerLayout.setBackground(roundedRect(Color.parseColor("#423418"), 10, 0));
-            lblStatusTitle.setText("روشن — در انتظار VPN گوشی");
-            lblStatusSub.setText("لطفاً VPN خود را در گوشی روشن کنید تا اشتراک شروع شود.");
+            lblStatusTitle.setText(en
+                ? "Running — Waiting for Phone VPN"
+                : "روشن — در انتظار VPN گوشی");
+            lblStatusSub.setText(en
+                ? "Turn ON your VPN app on the phone to begin sharing."
+                : "لطفاً VPN خود را در گوشی روشن کنید تا اشتراک شروع شود.");
         } else {
             bannerLayout.setBackground(roundedRect(Color.parseColor("#263144"), 10, 0));
-            lblStatusTitle.setText("خاموش");
-            lblStatusSub.setText("برای اشتراک‌گذاری VPN گوشی با لپ‌تاپ دکمه زیر را بزنید.");
+            lblStatusTitle.setText(en ? "Off" : "خاموش");
+            lblStatusSub.setText(en
+                ? "Tap below to start sharing your phone's VPN with Windows."
+                : "برای اشتراک‌گذاری VPN گوشی با لپ‌تاپ دکمه زیر را بزنید.");
         }
 
-        valShareState.setText(running ? "فعال (پورت " + BridgeService.SOCKS_PORT + ")" : "خاموش");
+        valShareState.setText(running
+            ? (en ? "Active (Port " + BridgeService.SOCKS_PORT + ")" : "فعال (پورت " + BridgeService.SOCKS_PORT + ")")
+            : (en ? "Off" : "خاموش"));
         valShareState.setTextColor(running ? ACCENT_GREEN : TEXT_MUTED);
 
-        valVpnState.setText(vpnOn ? "فعال و متصل" : "خاموش");
+        valVpnState.setText(vpnOn
+            ? (en ? "Active & Connected" : "فعال و متصل")
+            : (en ? "Off" : "خاموش"));
         valVpnState.setTextColor(vpnOn ? ACCENT_GREEN : ACCENT_AMBER);
 
         if (lanBlocked) {
-            valLanAccessState.setText("مسدود توسط VPN (Bypass LAN خاموش)");
+            valLanAccessState.setText(en
+                ? "Blocked by VPN (Bypass LAN OFF)"
+                : "مسدود توسط VPN (Bypass LAN خاموش)");
             valLanAccessState.setTextColor(ACCENT_AMBER);
         } else {
-            valLanAccessState.setText(vpnOn ? "باز و آماده اتصال" : "آماده");
+            valLanAccessState.setText(vpnOn
+                ? (en ? "Open & Ready" : "باز و آماده اتصال")
+                : (en ? "Ready" : "آماده"));
             valLanAccessState.setTextColor(vpnOn ? ACCENT_GREEN : TEXT_MUTED);
         }
 
         valLanAddr.setText(ip + ":" + BridgeService.SOCKS_PORT);
         valLanAddr.setTextColor(TEXT_PRIMARY);
 
-        valPinCode.setText(requirePin ? pin : "غیرفعال (آزاد روی وای‌فای)");
+        valPinCode.setText(requirePin ? pin : (en ? "Disabled (Open on Wi-Fi)" : "غیرفعال (آزاد روی وای‌فای)"));
         valPinCode.setTextColor(requirePin ? ACCENT_GREEN : ACCENT_AMBER);
 
-        btnToggle.setText(running ? "خاموش کردن اشتراک VPN" : "روشن کردن اشتراک VPN");
+        btnToggle.setText(running
+            ? (en ? "Stop VPN Sharing" : "خاموش کردن اشتراک VPN")
+            : (en ? "Start VPN Sharing" : "روشن کردن اشتراک VPN"));
         btnToggle.setBackground(roundedRect(running ? ACCENT_RED : ACCENT_GREEN, 12, 0));
     }
 
@@ -350,29 +427,28 @@ public final class MainActivity extends Activity {
         return card;
     }
 
-    private TextView addRow(LinearLayout card, String label) {
+    private TextView[] addRowPair(LinearLayout card) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, dp(4), 0, dp(4));
+
+        TextView key = new TextView(this);
+        key.setTextColor(TEXT_MUTED);
+        key.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        key.setGravity(Gravity.START);
+        row.addView(key);
 
         TextView val = new TextView(this);
         val.setTextColor(TEXT_PRIMARY);
         val.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         val.setTypeface(null, Typeface.BOLD);
-        val.setGravity(Gravity.START);
+        val.setGravity(Gravity.END);
         LinearLayout.LayoutParams valLp = new LinearLayout.LayoutParams(
             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         row.addView(val, valLp);
 
-        TextView key = new TextView(this);
-        key.setText(label);
-        key.setTextColor(TEXT_MUTED);
-        key.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        key.setGravity(Gravity.END);
-        row.addView(key);
-
         card.addView(row);
-        return val;
+        return new TextView[]{key, val};
     }
 
     private GradientDrawable roundedRect(int fillColor, int radiusDp, int strokeColor) {
