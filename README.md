@@ -64,7 +64,7 @@ flowchart LR
 1. Go to [**Releases**](https://github.com/mohsenk2159/VpnShareBridge/releases/latest).
 2. Download **`VpnShareBridge.exe`** and **`VpnShareBridgeMobile.apk`** *(optional mobile companion)* and keep them in the same folder (for example `D:\Tools\VpnShareBridge\`).
 3. If you don't already have Android Studio installed, extract Google's **`platform-tools`** folder next to `VpnShareBridge.exe`.
-4. Double-click **`VpnShareBridge.exe`**. *(Tip: click `میانبر دسکتاپ` to add a shortcut to your Desktop.)*
+4. Double-click **`VpnShareBridge.exe`** and click **`EN`** in the top corner to switch the interface to English (`EN` / `فارسی` works anytime on both Windows and Android). *(Tip: click **`Shortcut`** to add a Desktop shortcut.)*
 
 ### Option B: Build from Source 🛠️
 Requires **.NET 10 SDK**, **JDK 17+**, and **Android SDK Build-Tools 36 (`android-35`)** if rebuilding the APK:
@@ -91,10 +91,10 @@ Use this once to pair your phone wirelessly with **no USB cable**:
 1. Connect your PC and Android phone to the **same Wi-Fi network**.
 2. On your phone: **Settings → About phone → Software information → tap `Build number` 7 times** to unlock Developer Options.
 3. Open **Settings → Developer options → enable `Wireless debugging`**.
-4. In `VpnShareBridge.exe`, click **`اتصال بی‌سیم (QR / کد ۶ رقمی)`**:
-   - **QR Code tab:** On phone tap **Wireless debugging → Pair device with QR code** and scan the QR code shown on Windows.
-   - **6-Digit Pairing Code tab:** On phone tap **Wireless debugging → Pair device with pairing code**; `VpnShareBridge` auto-discovers the phone via mDNS—just type the **6-digit code** and click Pair.
-5. Make sure connection mode is **`خودکار (Auto)`** and click the green **`روشن کردن موتور هوشمند VPN`** button.
+4. In `VpnShareBridge.exe`, click **`Wireless Pair (QR / 6-Digit PIN)`**:
+   - **Scan QR Code (Fast) tab:** On phone tap **Wireless debugging → Pair device with QR code** and scan the QR code shown on Windows.
+   - **6-Digit Pairing Code tab:** On phone tap **Wireless debugging → Pair device with pairing code**; `VpnShareBridge` auto-discovers the phone via mDNS—just enter the **6-digit code** and click **`Pair & Connect Wirelessly`**.
+5. Make sure **Mode** is set to **`Auto (USB / Wi-Fi ADB / Mobile App)`** and click the green **`Start Smart VPN Monitor`** button.
 6. Turn ON any VPN on your phone — within ~2–3 seconds your Windows proxy turns ON automatically!
 
 > 💡 **Important:** Android's Wireless Debugging **pairing** step (`QR / 6-digit code`) relies on Android's system dialog, so enabling Wireless Debugging on the phone once is mandatory by Android OS security design.
@@ -106,19 +106,19 @@ Great when your phone lacks Wireless Debugging QR pairing (Android 7–10) or yo
 
 1. On your phone: **Developer options → enable `USB debugging`**.
 2. Connect the USB cable and tap **Allow** on the phone's RSA fingerprint prompt.
-3. Click **`روشن کردن موتور هوشمند VPN`** in **Auto** mode — `VpnShareBridge` connects over USB and even auto-prepares Wi-Fi `tcpip 5555` (or click **`Wi-Fi با USB`** once and unplug the cable!).
+3. Click **`Start Smart VPN Monitor`** in **`Auto`** mode — `VpnShareBridge` connects over USB and even auto-prepares Wi-Fi `tcpip 5555` (or click **`Wi-Fi via USB`** once and unplug the cable!).
 
 ---
 
 ### 🥉 Method 3: Android Companion App (`VpnShareBridgeMobile.apk` — Optional, No ADB)
 Designed for non-technical users or phones without Developer Options enabled:
 
-1. Install **`VpnShareBridgeMobile.apk`** onto the phone (manually or via the **`نصب اپ گوشی`** button in `VpnShareBridge.exe` when connected via ADB).
-2. Open **VpnShare Bridge** on the phone, note the **6-digit PIN**, and tap **`روشن کردن اشتراک VPN`**.
-3. On Windows, keep **Auto** or choose **`فقط اپ همراه موبایل (بدون ADB)`**, enter the **PIN** in the `PIN اپ` field, and turn ON the engine.
+1. Install **`VpnShareBridgeMobile.apk`** onto the phone (manually or via the **`Install APK`** button in `VpnShareBridge.exe` when connected via ADB).
+2. Open **VpnShare Bridge** on the phone (tap **`EN`** at the top if needed), note the **6-digit PIN**, and tap **`Start VPN Sharing`**.
+3. On Windows, keep **`Auto (USB / Wi-Fi ADB / Mobile App)`** or choose **`Mobile App Only (No ADB)`**, enter the **PIN** in the **`PIN:`** field, and click **`Start Smart VPN Monitor`**.
 4. ⚠️ **Crucial Android Networking Rule (`Bypass LAN`):**
    - If your phone's VPN routes `0.0.0.0/0` into `tun0` **without** LAN bypass (for example, `MahsaNG` default settings), Android's kernel/eBPF stack blocks incoming Wi-Fi LAN connections to regular app ports (`10880`/`10881`).
-   - **Fix:** Inside your VPN app settings (e.g., `MahsaNG` / `v2rayNG` / `Hiddify`), enable **`Bypass LAN`** (دور زدن شبکه محلی) and reconnect the VPN! `VpnShare Bridge` on Android automatically checks active VPN routes and warns you in amber if `Bypass LAN` is missing.
+   - **Fix:** Inside your VPN app settings (e.g., `MahsaNG` / `v2rayNG` / `Hiddify`), enable **`Bypass LAN`** and reconnect the VPN! `VpnShare Bridge` on Android automatically checks active VPN routes and warns you in amber if `Bypass LAN` is missing.
    - *(Note: ADB Modes 1 & 2 work even WITHOUT `Bypass LAN`, because Android exempts `adbd`.)*
 
 ---
@@ -161,7 +161,7 @@ Designed for non-technical users or phones without Developer Options enabled:
 1. وارد بخش [**Releases**](https://github.com/mohsenk2159/VpnShareBridge/releases/latest) شوید.
 2. فایل **`VpnShareBridge.exe`** (و در صورت نیاز **`VpnShareBridgeMobile.apk`**) را دانلود کرده و کنار هم در یک پوشه قرار دهید (مثلاً `D:\VpnShareBridge`).
 3. در صورت نداشتن Android Studio، پوشه **`platform-tools`** را در کنار `VpnShareBridge.exe` قرار دهید.
-4. فایل **`VpnShareBridge.exe`** را اجرا کنید *(با دکمه `میانبر دسکتاپ` می‌توانید شورت‌کات آن را روی دسکتاپ بسازید)*.
+4. فایل **`VpnShareBridge.exe`** را اجرا کنید *(با دکمه **`EN` / `فارسی`** در بالا می‌توانید زبان برنامه را هر لحظه بین فارسی و انگلیسی تغییر دهید و با **`میانبر دسکتاپ`** شورت‌کات بسازید)*.
 
 ### روش دوم: کامپایل از سورس 🛠️
 ```powershell
@@ -208,7 +208,7 @@ dotnet publish .\VpnShareBridge.csproj -c Release -r win-x64 --self-contained -p
 
 1. فایل **`VpnShareBridgeMobile.apk`** را روی گوشی نصب کنید (دستی یا با زدن دکمه **`نصب اپ گوشی`** وقتی گوشی از طریق ADB وصل است).
 2. برنامه **VpnShare Bridge** را روی گوشی باز کنید، **کد ۶ رقمی (PIN)** نمایش‌داده‌شده را یادداشت کنید و دکمه **`روشن کردن اشتراک VPN`** را بزنید.
-3. در برنامه ویندوز کد **PIN** را در کادر `PIN اپ` وارد کنید و حالت اتصال را روی **`خودکار`** یا **`فقط اپ همراه موبایل (بدون ADB)`** بگذارید.
+3. در برنامه ویندوز کد **PIN** را در کادر **`PIN:`** وارد کنید و حالت اتصال را روی **`خودکار (USB / Wi-Fi ADB / اپ موبایل)`** یا **`فقط اپ همراه موبایل (بدون ADB)`** بگذارید.
 4. ⚠️ **نکته بسیار مهم درباره `Bypass LAN` در اندروید:**
    - بسیاری از برنامه‌های VPN (مثل **MahsaNG** در حالت پیش‌فرض) کل مسیر شبکه (`0.0.0.0/0`) را بدون استثنای شبکه محلی وارد تونل می‌کنند؛ در این حالت **خود سیستم‌عامل اندروید اجازه رسیدن بسته‌های وای‌فای به پورت اپ همراه (`10880`/`10881`) را نمی‌دهد.**
    - **راه‌حل:** در تنظیمات برنامه VPN گوشی (مثل MahsaNG / v2rayNG / Hiddify) گزینه **`Bypass LAN` (دور زدن شبکه محلی / LAN)** را روشن کنید و یک‌بار VPN را قطع و وصل کنید.
@@ -233,8 +233,11 @@ dotnet publish .\VpnShareBridge.csproj -c Release -r win-x64 --self-contained -p
 ## 🛡️ Security & Privacy | امنیت و حریم خصوصی
 
 - 🔐 **Local-Only Windows Proxy:** Listens strictly on `127.0.0.1:10809` — never exposed to your LAN.
+  - پراکسی محلی ویندوز فقط روی `127.0.0.1:10809` اجرا می‌شود و در شبکه محلی قابل دسترسی نیست.
 - 🔑 **PIN-Protected Companion SOCKS5:** Mobile Companion enforces RFC 1929 username/PIN verification when enabled.
+  - اپ همراه موبایل در صورت فعال بودن، اتصال SOCKS5 را با کد ۶ رقمی (PIN) محافظت می‌کند.
 - 🧩 **Clean Registry Footprint:** Modifies only current-user WinINet keys (`HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`) and restores exact pre-existing settings from backup.
+  - فقط کلیدهای پراکسی کاربر فعلی در ویندوز تغییر داده می‌شوند و پس از قطع اتصال دقیقاً به حالت قبلی بازمی‌گردند.
 
 ---
 
